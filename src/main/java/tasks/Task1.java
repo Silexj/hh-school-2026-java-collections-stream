@@ -2,9 +2,12 @@ package tasks;
 
 import common.Person;
 import common.PersonService;
-import java.util.Collections;
+
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /*
 Задача 1
@@ -21,8 +24,23 @@ public class Task1 {
     this.personService = personService;
   }
 
+  /*
+  Асимптотика данного решения по времени O(n), где n - personsIds.size()
+  т.к. методы для мапы работают за O(1)
+  у нас просто проход по всему листу personIds.
+  По памяти O(m), где m - persons.size()
+   */
   public List<Person> findOrderedPersons(List<Integer> personIds) {
     Set<Person> persons = personService.findPersons(personIds);
-    return Collections.emptyList();
+
+    // Мапа для доступа к person по id
+    Map<Integer, Person> map = persons.stream()
+        .collect(Collectors.toMap(
+            Person::id, Function.identity()
+        ));
+
+    return personIds.stream()
+        .map(map::get)
+        .toList();
   }
 }
