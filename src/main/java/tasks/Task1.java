@@ -4,11 +4,7 @@ import common.Person;
 import common.PersonService;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
 /*
 Задача 1
 Метод на входе принимает List<Integer> id людей, ходит за ними в сервис
@@ -33,14 +29,13 @@ public class Task1 {
   public List<Person> findOrderedPersons(List<Integer> personIds) {
     Set<Person> persons = personService.findPersons(personIds);
 
-    // Мапа для доступа к person по id
-    Map<Integer, Person> map = persons.stream()
-        .collect(Collectors.toMap(
-            Person::id, Function.identity()
-        ));
-
+    // Что придумал без переменной дополнительной, но по времени теперь получается O(m*n),
+    // т.к. мы для каждого personId проходим persons
     return personIds.stream()
-        .map(map::get)
+        .map(id -> persons.stream()
+            .filter(person -> person.id().equals(id))
+            .findFirst().orElse(null)
+        )
         .toList();
   }
 }

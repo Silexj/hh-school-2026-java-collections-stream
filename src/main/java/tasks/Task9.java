@@ -65,6 +65,15 @@ public class Task9 {
   // Хеши нашего созданного стримами листа идут последовательно, заполняя бакеты HashSet один за другим,
   // т.к. размер известен заранее то у нас не будет перетасовки бакетов
   // итератор при вызове toString() проходится по бакетам последовательно, формируя строку в отсортированном порядке
+
+  // Под перетасовкой я имел в виду операции над бакетами в процессе ресайза.
+  // Почитав как устроен HashMap, понял что тут суть в процессе вычисления индекса для каждого Integer.
+  // Индекс вычисляется как остаток от деления на размер массива бакетов и при ресайзе происходит пере-вычисление индекса с новым размером.
+  // Хеши у Integer это просто их значение, причем у нас нет повторок и не будет коллизий.
+  // Объекты заполнили мапу и каждое значение соответствует индексу, итератор прошёлся по всему массиву сформировав отсортированную строку.
+  // Также обнаружил при тестировании, что assert по дефолту выключен в новых джавах и для его работы нужно указывать параметр в конфиге VM.
+  // И если не передавать в конструктор лист целиком, а заполнять его поэлементно, то при loadFactor > 1.0 этот assert уже не пройдёт
+  // т.к. размер массива бакетов будет меньше чем значение, от чего возникнут коллизии и итератор соберёт строку не в возрастающем порядке
   void listVsSet() {
     List<Integer> integers = IntStream.rangeClosed(1, 10000).boxed().collect(Collectors.toList());
     List<Integer> snapshot = new ArrayList<>(integers);
@@ -74,12 +83,15 @@ public class Task9 {
   }
 
   public static void main(String[] args) {
-    List<Integer> integers = IntStream.rangeClosed(1, 2000).boxed().collect(Collectors.toList());
+    List<Integer> integers = IntStream.rangeClosed(1, 10000).boxed().collect(Collectors.toList());
     List<Integer> snapshot = new ArrayList<>(integers);
     Collections.shuffle(integers);
-    Set<Integer> set = new HashSet<>(integers);
-    snapshot.forEach(num -> System.out.println(num.hashCode()));
-    System.out.println("-------------------------------");
-    set.forEach(num -> System.out.println(num.hashCode()));
+    Set<Integer> set = new HashSet<>(1, 1.5f);
+    for (int num : integers) {
+      set.add(num);
+    }
+    assert snapshot.toString().equals(set.toString());
+    System.out.println(set.toString());
+    System.out.println(snapshot.toString());
   }
 }
