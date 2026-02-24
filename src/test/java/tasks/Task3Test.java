@@ -19,8 +19,8 @@ public class Task3Test {
   void before() {
     Instant time = Instant.now();
     person1 = new Person(1, "Oleg", "Ivanov", null, time);
-    person2 = new Person(2, "Vasya", "Petrov", null, time);
-    person3 = new Person(3, "Oleg", "Petrov", null, time.plusSeconds(1));
+    person2 = new Person(2, "Oleg", null, null, time);
+    person3 = new Person(3, null, "Petrov", null, time.plusSeconds(1));
     person4 = new Person(4, "Oleg", "Ivanov", null, time.plusSeconds(1));
   }
 

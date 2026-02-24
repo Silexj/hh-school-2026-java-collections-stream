@@ -2,10 +2,9 @@ package tasks;
 
 import common.Person;
 import common.PersonService;
-import java.util.Collections;
+
 import java.util.List;
 import java.util.Set;
-
 /*
 Задача 1
 Метод на входе принимает List<Integer> id людей, ходит за ними в сервис
@@ -21,8 +20,22 @@ public class Task1 {
     this.personService = personService;
   }
 
+  /*
+  Асимптотика данного решения по времени O(n), где n - personsIds.size()
+  т.к. методы для мапы работают за O(1)
+  у нас просто проход по всему листу personIds.
+  По памяти O(m), где m - persons.size()
+   */
   public List<Person> findOrderedPersons(List<Integer> personIds) {
     Set<Person> persons = personService.findPersons(personIds);
-    return Collections.emptyList();
+
+    // Что придумал без переменной дополнительной, но по времени теперь получается O(m*n),
+    // т.к. мы для каждого personId проходим persons
+    return personIds.stream()
+        .map(id -> persons.stream()
+            .filter(person -> person.id().equals(id))
+            .findFirst().orElse(null)
+        )
+        .toList();
   }
 }
